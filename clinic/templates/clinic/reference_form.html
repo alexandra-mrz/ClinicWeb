@@ -1,0 +1,63 @@
+{% extends "clinic/reference_base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>
+        {% if editing %}
+            {% if reference == "specialties" %}
+                Редактирование специальности
+            {% elif reference == "categories" %}
+                Редактирование категории
+            {% else %}
+                Редактирование диагноза
+            {% endif %}
+        {% else %}
+            {% if reference == "specialties" %}
+                Добавление специальности
+            {% elif reference == "categories" %}
+                Добавление категории
+            {% else %}
+                Добавление диагноза
+            {% endif %}
+        {% endif %}
+    </h1>
+    <a href="{% url 'reference_list' reference %}" class="ui-button ui-button-secondary">
+        {% if reference == "specialties" %}
+            К списку специальностей
+        {% elif reference == "categories" %}
+            К списку категорий услуг
+        {% else %}
+            К списку диагнозов
+        {% endif %}
+    </a>
+</div>
+<form method="post" class="ui-appointment-form ui-reference-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="ui-reference-form-fields">
+        {% for field in form %}
+        <div class="ui-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="ui-appointment-form-actions">
+        <button type="submit" class="ui-button">
+            {% if editing %}
+                Сохранить изменения
+            {% elif reference == "specialties" %}
+                Добавить специальность
+            {% elif reference == "categories" %}
+                Добавить категорию
+            {% else %}
+                Добавить диагноз
+            {% endif %}
+        </button>
+        <a href="{% url 'reference_list' reference %}" class="ui-button ui-button-secondary">Отмена</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'clinic/css/site.css' %}">
+<header class="site-header">
+    <div class="site-header-inner">
+        <nav class="site-nav" aria-label="Основная навигация">
+            {% with current=request.resolver_match.url_name %}
+            <a href="{% url 'user_list' %}" {% if current == "user_list" or current == "user_create" or current == "user_update" or current == "user_password_change" %}aria-current="page"{% endif %}>Пользователи</a>
+            <a href="{% url 'role_list' %}" {% if current == "role_list" or current == "role_create" or current == "role_update" or current == "role_delete" %}aria-current="page"{% endif %}>Роли</a>
+            <a href="{% url 'audit_log_list' %}" {% if current == "audit_log_list" %}aria-current="page"{% endif %}>Журнал событий</a>
+            {% endwith %}
+        </nav>
+        {% if request.clinic_user %}
+        <div class="site-account">
+            <div class="site-user">
+                <span>{{ request.clinic_user.username }}</span>
+                <span class="site-user-role">{{ request.clinic_user.role.name }}</span>
+            </div>
+            <form method="post" action="{% url 'logout' %}" class="site-logout">
+                {% csrf_token %}
+                <button type="submit" class="site-logout-button">Выйти</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</header>

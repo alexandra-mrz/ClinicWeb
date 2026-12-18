@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if editing %}Редактирование оплаты{% else %}Добавление оплаты{% endif %} | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+    <main class="ui-page ui-appointment-form-page">
+        <div class="page-heading">
+            <h1>
+                {% if editing %}
+                    Редактирование оплаты № {{ payment.pk }}
+                {% else %}
+                    Добавление оплаты
+                {% endif %}
+            </h1>
+            <a href="{% url 'payment_list' %}" class="ui-button ui-button-secondary">К списку оплат</a>
+        </div>
+        {% if editing %}
+        <div class="ui-appointment-info">
+            <div>
+                <span>Прием</span>
+                <strong>№ {{ payment.appointment_id }}</strong>
+            </div>
+            <div>
+                <span>Пациент</span>
+                <strong>{{ payment.appointment.patient }}</strong>
+            </div>
+        </div>
+        {% endif %}
+        <form method="post" class="ui-appointment-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="ui-appointment-form-grid ui-payment-form-grid">
+                {% for field in form %}
+                <div class="ui-field{% if field.name == 'appointment' %} ui-payment-appointment{% endif %}">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="ui-appointment-form-actions">
+                <button type="submit" class="ui-button">
+                    {% if editing %}
+                        Сохранить изменения
+                    {% else %}
+                        Добавить оплату
+                    {% endif %}
+                </button>
+                <a href="{% url 'payment_list' %}" class="ui-button ui-button-secondary">Отмена</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

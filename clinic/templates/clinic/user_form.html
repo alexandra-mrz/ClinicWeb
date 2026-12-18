@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if editing %}Редактирование пользователя{% else %}Создание пользователя{% endif %} | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/security_nav.html" %}
+    <main class="ui-page ui-appointment-form-page">
+        <div class="page-heading">
+            <h1>
+                {% if editing %}
+                    Редактирование пользователя
+                {% else %}
+                    Создание пользователя
+                {% endif %}
+            </h1>
+            <a href="{% url 'user_list' %}" class="ui-button ui-button-secondary">К списку пользователей</a>
+        </div>
+        <form method="post" class="ui-appointment-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="ui-appointment-form-grid ui-user-form-grid">
+                {% for field in form %}
+                <div class="ui-field{% if field.name == 'active' %} ui-user-checkbox{% endif %}">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.name == "password" %}
+                    <p class="ui-muted ui-password-help">Используйте длинный пароль, который не похож на логин и ФИО сотрудника</p>
+                    {% endif %}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="ui-appointment-form-actions">
+                <button type="submit" class="ui-button">
+                    {% if editing %}
+                        Сохранить изменения
+                    {% else %}
+                        Создать пользователя
+                    {% endif %}
+                </button>
+                <a href="{% url 'user_list' %}" class="ui-button ui-button-secondary">Отмена</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Структура БД | Клиника</title>
+    <link rel="stylesheet" href="{% static 'clinic/css/site.css' %}">
+</head>
+<body>
+    {% include "clinic/includes/db_admin_nav.html" %}
+    <main class="ui-page ui-db-admin-page">
+        <div class="page-heading">
+            <h1>Структура базы данных</h1>
+        </div>
+        <div class="ui-db-cards">
+            <div class="ui-db-card">
+                <span>База данных</span>
+                <strong class="ui-db-name">{{ database_name }}</strong>
+                <p>MySQL {{ database_version }}</p>
+            </div>
+            <div class="ui-db-card">
+                <span>Количество таблиц</span>
+                <strong>{{ tables|length }}</strong>
+                <p>Таблицы базы данных</p>
+            </div>
+            <div class="ui-db-card">
+                <span>Количество записей</span>
+                <strong>{{ total_records }}</strong>
+                <p>Во всех таблицах базы данных</p>
+            </div>
+        </div>
+        <section class="ui-panel ui-db-section">
+            <h2>Таблицы базы данных</h2>
+            <div class="ui-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Название таблицы</th>
+                            <th scope="col">Количество полей</th>
+                            <th scope="col">Количество записей</th>
+                            <th scope="col">Тип хранения</th>
+                            <th scope="col">Сравнение</th>
+                            <th scope="col">Структура</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for table in tables %}
+                        <tr>
+                            <td>{{ table.name }}</td>
+                            <td>{{ table.columns|length }}</td>
+                            <td>{{ table.count }}</td>
+                            <td>{{ table.engine }}</td>
+                            <td>{{ table.collation }}</td>
+                            <td>
+                                <a href="#table-{{ forloop.counter }}" class="ui-button ui-button-secondary ui-button-small">Посмотреть</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="ui-empty">Таблицы не найдены</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="ui-panel ui-db-section">
+            <h2>Подробная структура таблиц</h2>
+            {% for table in tables %}
+            <details class="ui-db-details ui-structure-details" id="table-{{ forloop.counter }}">
+                <summary>
+                    {{ table.name }}
+                    <span class="ui-muted">{{ table.columns|length }} полей</span>
+                </summary>
+                <h3>Поля таблицы</h3>
+                <div class="ui-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Название поля</th>
+                                <th scope="col">Тип данных</th>
+                                <th scope="col">Обязательное</th>
+                                <th scope="col">По умолчанию</th>
+                                <th scope="col">Ключ</th>
+                                <th scope="col">Дополнительно</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for column in table.columns %}
+                            <tr>
+                                <td>{{ column.name }}</td>
+                                <td>{{ column.type }}</td>
+                                <td>
+                                    {% if column.nullable == "NO" %}
+                                        Да
+                                    {% else %}
+                                        Нет
+                                    {% endif %}
+                                </td>
+                                <td>{{ column.default|default_if_none:"NULL" }}</td>
+                                <td>
+                                    {% if column.key == "PRI" %}
+                                    <span class="ui-status">Первичный</span>
+                                    {% elif column.key == "UNI" %}
+                                    <span class="ui-status ui-user-active">Уникальный</span>
+                                    {% elif column.key == "MUL" %}
+                                    <span class="ui-status">Индекс</span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if column.extra == "auto_increment" %}
+                                        Автоувеличение
+                                    {% else %}
+                                        {{ column.extra|default:"—" }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Внешние ключи</h3>
+                {% if table.relations %}
+                <div class="ui-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Поле</th>
+                                <th scope="col">Связанная таблица</th>
+                                <th scope="col">Связанное поле</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for relation in table.relations %}
+                            <tr>
+                                <td>{{ relation.column }}</td>
+                                <td>{{ relation.table }}</td>
+                                <td>{{ relation.referenced_column }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="ui-muted">Внешние ключи отсутствуют</p>
+                {% endif %}
+                <h3>Ограничения</h3>
+                {% if table.constraints %}
+                <div class="ui-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Название</th>
+                                <th scope="col">Тип ограничения</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for constraint in table.constraints %}
+                            <tr>
+                                <td>{{ constraint.name }}</td>
+                                <td>
+                                    {% if constraint.type == "PRIMARY KEY" %}
+                                        Первичный ключ
+                                    {% elif constraint.type == "FOREIGN KEY" %}
+                                        Внешний ключ
+                                    {% elif constraint.type == "UNIQUE" %}
+                                        Уникальность
+                                    {% elif constraint.type == "CHECK" %}
+                                        Проверка значения
+                                    {% else %}
+                                        {{ constraint.type }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="ui-muted">Ограничения отсутствуют</p>
+                {% endif %}
+            </details>
+            {% endfor %}
+        </section>
+        <section class="ui-panel ui-db-section">
+            <h2>Триггеры базы данных</h2>
+            <p class="ui-count">Всего триггеров – {{ triggers|length }}</p>
+            {% for trigger in triggers %}
+            <details class="ui-db-details ui-structure-details">
+                <summary>{{ trigger.name }}</summary>
+                <div class="ui-delete-info">
+                    <div>
+                        <span>Таблица</span>
+                        <strong>{{ trigger.table }}</strong>
+                    </div>
+                    <div>
+                        <span>Момент выполнения</span>
+                        <strong>
+                            {% if trigger.timing == "BEFORE" %}
+                                До операции
+                            {% else %}
+                                После операции
+                            {% endif %}
+                        </strong>
+                    </div>
+                    <div>
+                        <span>Операция</span>
+                        <strong>
+                            {% if trigger.event == "INSERT" %}
+                                Добавление
+                            {% elif trigger.event == "UPDATE" %}
+                                Изменение
+                            {% elif trigger.event == "DELETE" %}
+                                Удаление
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+                <pre>{{ trigger.statement }}</pre>
+            </details>
+            {% empty %}
+            <p class="ui-muted">Доступные триггеры не найдены</p>
+            {% endfor %}
+        </section>
+    </main>
+    <script>
+        document.querySelectorAll('a[href^="#table-"]').forEach(link => {
+            link.addEventListener("click", event => {
+                const details = document.getElementById(link.hash.slice(1));
+                if (details) {
+                    event.preventDefault();
+                    details.open = true;
+                    details.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

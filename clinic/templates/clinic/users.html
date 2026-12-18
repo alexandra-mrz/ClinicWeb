@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пользователи | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/security_nav.html" %}
+    <main class="ui-page">
+        <div class="page-heading">
+            <h1>Пользователи</h1>
+            <a href="{% url 'user_create' %}" class="ui-button">Создать пользователя</a>
+        </div>
+        <p class="ui-count">Всего пользователей – {{ page_obj.paginator.count }}</p>
+        <div class="ui-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Номер</th>
+                        <th scope="col">Логин</th>
+                        <th scope="col">Фамилия</th>
+                        <th scope="col">Имя</th>
+                        <th scope="col">Отчество</th>
+                        <th scope="col">Роль</th>
+                        <th scope="col">Состояние</th>
+                        <th scope="col">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in page_obj %}
+                    <tr>
+                        <td class="ui-record-id">№ {{ account.id }}</td>
+                        <td>{{ account.username }}</td>
+                        <td>{{ account.last_name }}</td>
+                        <td>{{ account.first_name }}</td>
+                        <td>{{ account.patronymic|default_if_none:"Не указано" }}</td>
+                        <td>{{ account.role.name }}</td>
+                        <td>
+                            {% if account.active == 1 %}
+                            <span class="ui-status ui-user-active">Активен</span>
+                            {% else %}
+                            <span class="ui-status ui-user-inactive">Отключен</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="ui-row-actions">
+                                <a href="{% url 'user_update' account.id %}" class="ui-button ui-button-secondary ui-button-small">Редактировать</a>
+                                <a href="{% url 'user_password_change' account.id %}" class="ui-button ui-button-secondary ui-button-small">Сменить пароль</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="ui-empty">Пользователей пока нет</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.has_other_pages %}
+        <nav class="ui-pagination" aria-label="Страницы пользователей">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="ui-button ui-button-secondary ui-button-small">Назад</a>
+            {% endif %}
+            <span class="ui-pagination-info">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="ui-button ui-button-secondary ui-button-small">Вперед</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </main>
+</body>
+</html>

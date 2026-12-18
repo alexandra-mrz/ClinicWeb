@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Удаление слота расписания | Клиника</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            color: #243247;
+            background: #f3f6fb;
+        }
+
+        main {
+            width: 100%;
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 32px;
+            background: #ffffff;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+        }
+
+        a {
+            color: #215bc1;
+        }
+
+        h1 {
+            font-size: 30px;
+        }
+
+        p {
+            line-height: 1.5;
+        }
+
+        .time-note {
+            padding: 12px 16px;
+            background: #eaf0fa;
+            border-radius: 6px;
+        }
+
+        .error {
+            margin: 24px 0;
+            color: #b42318;
+        }
+
+        button {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 20px;
+            border: 0;
+            border-radius: 6px;
+            background: #215bc1;
+            color: #ffffff;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #194a9e;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #215bc1;
+            outline-offset: 3px;
+        }
+
+        .cancel {
+            margin-top: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <a href="{% url 'schedule_list' %}">К расписанию</a>
+
+        <h1>Удаление слота расписания</h1>
+        <p class="time-note">Московское время, UTC+3</p>
+
+        <p>Номер слота – {{ slot.pk }}</p>
+        <p>
+            Врач – {{ slot.doctor.last_name }}
+            {{ slot.doctor.first_name }}
+            {{ slot.doctor.patronymic|default_if_none:"" }}
+        </p>
+        <p>Начало – {{ slot.start|date:"d.m.Y H:i" }}</p>
+        <p>Окончание – {{ slot.end|date:"d.m.Y H:i" }}</p>
+
+        {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+        {% else %}
+        <p>
+            Вы действительно хотите удалить этот слот?
+            Действие нельзя отменить через интерфейс
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Подтвердить удаление</button>
+        </form>
+        {% endif %}
+
+        <p class="cancel">
+            <a href="{% url 'schedule_list' %}">Отмена</a>
+        </p>
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Услуги | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+
+    <main class="ui-page">
+        <div class="page-heading">
+            <h1>Услуги</h1>
+            <a href="{% url 'service_create' %}" class="ui-button">Добавить услугу</a>
+        </div>
+
+        <form method="get" action="{% url 'service_list' %}" class="ui-filter-panel">
+            <div class="ui-filter-grid">
+                <div class="ui-field">
+                    <label for="service-search">Название услуги</label>
+                    <input
+                        type="search"
+                        id="service-search"
+                        name="q"
+                        value="{{ query }}"
+                        placeholder="Поиск по названию"
+                    >
+                </div>
+
+                <div class="ui-field">
+                    <label for="category">Категория</label>
+                    <select id="category" name="category">
+                        <option value="">Все категории</option>
+                        {% for category in categories %}
+                        {% if selected_category == category.pk|stringformat:"s" %}
+                        <option value="{{ category.pk }}" selected>{{ category.name }}</option>
+                        {% else %}
+                        <option value="{{ category.pk }}">{{ category.name }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ui-filter-actions">
+                    <button type="submit" class="ui-button">Найти</button>
+                    <a href="{% url 'service_list' %}" class="ui-button ui-button-secondary">Сбросить</a>
+                </div>
+            </div>
+        </form>
+
+        <p class="ui-count">
+            {% if has_filters %}
+            Найдено услуг – {{ services|length }}
+            {% else %}
+            Всего услуг – {{ services|length }}
+            {% endif %}
+        </p>
+
+        <div class="ui-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Название</th>
+                        <th scope="col">Категория</th>
+                        <th scope="col">Цена, руб</th>
+                        <th scope="col">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in services %}
+                    <tr>
+                        <td>{{ service.name }}</td>
+                        <td>
+                            <span class="ui-category">{{ service.category.name }}</span>
+                        </td>
+                        <td class="ui-price">{{ service.current_price|floatformat:2 }}</td>
+                        <td>
+                            <div class="ui-row-actions">
+                                <a href="{% url 'service_update' service.pk %}" class="ui-button ui-button-secondary ui-button-small" aria-label="Редактировать услугу {{ service.name }}">Редактировать</a>
+                                <a href="{% url 'service_delete' service.pk %}" class="ui-button ui-button-danger ui-button-small" aria-label="Удалить услугу {{ service.name }}">Удалить</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="ui-empty">
+                            {% if has_filters %}
+                            Услуги не найдены
+                            {% else %}
+                            Услуги пока не добавлены
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <details class="ui-catalog">
+            <summary>Каталог по категориям</summary>
+            <div class="ui-catalog-content">
+                <p class="ui-muted">Все услуги независимо от фильтров</p>
+
+                {% for category in categories %}
+                <details class="ui-category-group">
+                    <summary>{{ category.name }}</summary>
+
+                    {% for service in category.services.all %}
+                    <div class="ui-catalog-row">
+                        <span>{{ service.name }}</span>
+                        <span class="ui-price">{{ service.current_price|floatformat:2 }} руб</span>
+                    </div>
+                    {% empty %}
+                    <div class="ui-catalog-row">
+                        <span class="ui-muted">Услуг пока нет</span>
+                    </div>
+                    {% endfor %}
+                </details>
+                {% empty %}
+                <p class="ui-muted">Категории пока не добавлены</p>
+                {% endfor %}
+            </div>
+        </details>
+    </main>
+</body>
+</html>

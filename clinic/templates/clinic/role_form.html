@@ -1,0 +1,43 @@
+{% extends "clinic/role_base.html" %}
+{% block content %}
+<div class="page-heading">
+    <h1>
+        {% if editing %}
+            Редактирование роли
+        {% else %}
+            Добавление роли
+        {% endif %}
+    </h1>
+    <a href="{% url 'role_list' %}" class="ui-button ui-button-secondary">К списку ролей</a>
+</div>
+<form method="post" class="ui-appointment-form ui-role-form">
+    {% csrf_token %}
+    {% if form.system_role %}
+    <p class="ui-role-notice">Название системной роли защищено от изменения. Описание можно редактировать.</p>
+    {% else %}
+    <p class="ui-role-notice">Дополнительная роль не получает доступ к разделам автоматически.</p>
+    {% endif %}
+    {% if form.non_field_errors %}
+    <div role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="ui-reference-form-fields">
+        {% for field in form %}
+        <div class="ui-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="ui-appointment-form-actions">
+        <button type="submit" class="ui-button">
+            {% if editing %}
+                Сохранить изменения
+            {% else %}
+                Добавить роль
+            {% endif %}
+        </button>
+        <a href="{% url 'role_list' %}" class="ui-button ui-button-secondary">Отмена</a>
+    </div>
+</form>
+{% endblock %}

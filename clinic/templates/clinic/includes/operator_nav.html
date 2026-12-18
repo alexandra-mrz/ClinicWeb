@@ -1,0 +1,104 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'clinic/css/site.css' %}">
+
+<header class="site-header">
+    <div class="site-header-inner">
+        <nav class="site-nav" aria-label="Основная навигация">
+            {% with current=request.resolver_match.url_name reference=request.resolver_match.kwargs.reference %}
+
+            {% if current == "patient_list" %}
+            <a href="{% url 'patient_list' %}" aria-current="page">Пациенты</a>
+            {% else %}
+            <a href="{% url 'patient_list' %}">Пациенты</a>
+            {% endif %}
+
+            {% if current == "doctor_list" %}
+            <a href="{% url 'doctor_list' %}" aria-current="page">Врачи</a>
+            {% else %}
+            <a href="{% url 'doctor_list' %}">Врачи</a>
+            {% endif %}
+
+            {% if current == "service_list" %}
+            <a href="{% url 'service_list' %}" aria-current="page">Услуги</a>
+            {% else %}
+            <a href="{% url 'service_list' %}">Услуги</a>
+            {% endif %}
+
+            {% if current == "schedule_list" %}
+            <a href="{% url 'schedule_list' %}" aria-current="page">Расписание</a>
+            {% else %}
+            <a href="{% url 'schedule_list' %}">Расписание</a>
+            {% endif %}
+
+            {% if current == "appointment_list" %}
+            <a href="{% url 'appointment_list' %}" aria-current="page">Приемы</a>
+            {% else %}
+            <a href="{% url 'appointment_list' %}">Приемы</a>
+            {% endif %}
+
+            <details class="nav-dropdown">
+                <summary>Справочники</summary>
+
+                <div class="nav-dropdown-menu">
+                    {% if current == "reference_list" and reference == "specialties" %}
+                    <a href="{% url 'reference_list' 'specialties' %}" aria-current="page">Специальности</a>
+                    {% else %}
+                    <a href="{% url 'reference_list' 'specialties' %}">Специальности</a>
+                    {% endif %}
+
+                    {% if current == "reference_list" and reference == "categories" %}
+                    <a href="{% url 'reference_list' 'categories' %}" aria-current="page">Категории услуг</a>
+                    {% else %}
+                    <a href="{% url 'reference_list' 'categories' %}">Категории услуг</a>
+                    {% endif %}
+
+                    {% if current == "reference_list" and reference == "diagnoses" %}
+                    <a href="{% url 'reference_list' 'diagnoses' %}" aria-current="page">Диагнозы</a>
+                    {% else %}
+                    <a href="{% url 'reference_list' 'diagnoses' %}">Диагнозы</a>
+                    {% endif %}
+                </div>
+            </details>
+
+            <details class="nav-dropdown">
+                <summary>Еще</summary>
+
+                <div class="nav-dropdown-menu">
+                    {% if current == "payment_list" %}
+                    <a href="{% url 'payment_list' %}" aria-current="page">Оплаты</a>
+                    {% else %}
+                    <a href="{% url 'payment_list' %}">Оплаты</a>
+                    {% endif %}
+
+                    {% if current == "archive_list" %}
+                    <a href="{% url 'archive_list' %}" aria-current="page">Архив</a>
+                    {% else %}
+                    <a href="{% url 'archive_list' %}">Архив</a>
+                    {% endif %}
+
+                    {% if current == "report" %}
+                    <a href="{% url 'report' %}" aria-current="page">Отчет</a>
+                    {% else %}
+                    <a href="{% url 'report' %}">Отчет</a>
+                    {% endif %}
+                </div>
+            </details>
+
+            {% endwith %}
+        </nav>
+
+        {% if request.clinic_user %}
+        <div class="site-account">
+            <div class="site-user">
+                <span>{{ request.clinic_user.username }}</span>
+                <span class="site-user-role">{{ request.clinic_user.role.name }}</span>
+            </div>
+
+            <form method="post" action="{% url 'logout' %}" class="site-logout">
+                {% csrf_token %}
+                <button type="submit" class="site-logout-button">Выйти</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</header>

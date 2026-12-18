@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if editing %}Редактирование пациента{% else %}Добавление пациента{% endif %} | Клиника</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            color: #243247;
+            background: #f3f6fb;
+        }
+
+        main {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 32px;
+            background: #ffffff;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+        }
+
+        a {
+            color: #215bc1;
+        }
+
+        h1 {
+            margin: 24px 0;
+            font-size: 28px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px;
+            border: 1px solid #9aaac0;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        input:focus {
+            outline: 2px solid #215bc1;
+            outline-offset: 2px;
+        }
+
+        button {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 6px;
+            color: #ffffff;
+            background: #215bc1;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #194a9e;
+        }
+
+        .errorlist {
+            margin: 10px 0;
+            padding: 0;
+            list-style: none;
+            color: #b42318;
+            line-height: 1.5;
+        }
+
+        .form-errors {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="{% url 'patient_list' %}">К списку пациентов</a>
+
+        {% if editing %}
+        <h1>Редактирование пациента</h1>
+        {% else %}
+        <h1>Добавление пациента</h1>
+        {% endif %}
+        <p>Фамилия, имя и дата рождения обязательны</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="field">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+
+            <button type="submit">
+                {% if editing %}
+                Сохранить изменения
+                {% else %}
+                Добавить пациента
+                {% endif %}
+            </button>
+        </form>
+    </main>
+</body>
+</html>

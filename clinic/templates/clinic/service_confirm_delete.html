@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Удаление услуги | Клиника</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            color: #243247;
+            background: #f3f6fb;
+        }
+
+        main {
+            width: 100%;
+            max-width: 750px;
+            margin: 60px auto;
+            padding: 40px;
+            background: #ffffff;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+        }
+
+        a {
+            color: #215bc1;
+        }
+
+        h1 {
+            margin: 28px 0;
+            font-size: 32px;
+        }
+
+        p {
+            line-height: 1.5;
+        }
+
+        button {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 20px;
+            border: 0;
+            border-radius: 6px;
+            color: #ffffff;
+            background: #215bc1;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #194a9e;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #215bc1;
+            outline-offset: 3px;
+        }
+
+        .error {
+            margin: 24px 0;
+            color: #b42318;
+        }
+
+        .cancel {
+            margin-top: 24px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin: 20px auto;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <a href="{% url 'service_list' %}">К списку услуг</a>
+
+        <h1>Удаление услуги</h1>
+
+        <p>Услуга – {{ service.name }}</p>
+        <p>Категория – {{ service.category.name }}</p>
+        <p>Текущая цена – {{ service.current_price|floatformat:2 }} руб</p>
+
+        {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+        {% else %}
+        <p>
+            Вы действительно хотите удалить эту запись?
+            Действие нельзя отменить через интерфейс
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit">Подтвердить удаление</button>
+        </form>
+        {% endif %}
+
+        <p class="cancel">
+            <a href="{% url 'service_list' %}">Отмена</a>
+        </p>
+    </main>
+</body>
+
+</html>

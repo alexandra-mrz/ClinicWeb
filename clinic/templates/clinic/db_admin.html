@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Обслуживание БД | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/db_admin_nav.html" %}
+    <main class="ui-page ui-db-admin-page">
+        <div class="page-heading">
+            <h1>Обслуживание базы данных</h1>
+            <form method="post" action="{% url 'db_backup_create' %}">
+                {% csrf_token %}
+                <button type="submit" class="ui-button">Создать резервную копию</button>
+            </form>
+        </div>
+        {% if backup_success %}
+        <p class="ui-backup-success" role="status">{{ backup_success }}. Обновите страницу для проверки результата.</p>
+        {% endif %}
+        {% if backup_error %}
+        <p class="ui-alert" role="alert">{{ backup_error }}</p>
+        {% endif %}
+        {% for warning in warnings %}
+        <p class="ui-alert" role="alert">{{ warning }}</p>
+        {% endfor %}
+        <div class="ui-db-cards">
+            <div class="ui-db-card">
+                <span>Логические копии</span>
+                <strong>{{ daily_backups|length }}</strong>
+                <p>Ежедневное резервное копирование</p>
+            </div>
+            <div class="ui-db-card">
+                <span>Холодные копии</span>
+                <strong>{{ cold_backups|length }}</strong>
+                <p>Еженедельное резервное копирование</p>
+            </div>
+            <div class="ui-db-card">
+                <span>Архивация приемов</span>
+                <strong>3 года</strong>
+                <p>Срок хранения до архивации</p>
+            </div>
+        </div>
+        <section class="ui-panel ui-db-section">
+            <h2>Расписание обслуживания</h2>
+            <div class="ui-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Операция</th>
+                            <th scope="col">Расписание</th>
+                            <th scope="col">Срок хранения</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Логическое копирование</td>
+                            <td>Ежедневно в 12:15</td>
+                            <td>14 дней</td>
+                        </tr>
+                        <tr>
+                            <td>Холодное копирование</td>
+                            <td>Воскресенье в 12:30</td>
+                            <td>28 дней</td>
+                        </tr>
+                        <tr>
+                            <td>Архивация приемов старше трех лет</td>
+                            <td>Первое число месяца в 12:00</td>
+                            <td>Архив остается в базе</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <div class="ui-db-backups">
+            <section class="ui-panel ui-db-section">
+                <h2>Ежедневные логические копии</h2>
+                <p class="ui-count">Найдено файлов – {{ daily_backups|length }}</p>
+                <p class="ui-db-path">C:\clinic_backups\database\daily</p>
+                <div class="ui-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Файл</th>
+                                <th scope="col">Последнее изменение</th>
+                                <th scope="col">Размер</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for backup in daily_backups %}
+                            <tr>
+                                <td class="ui-db-filename">{{ backup.name }}</td>
+                                <td class="ui-datetime">{{ backup.created_at|date:"d.m.Y H:i:s" }}</td>
+                                <td>{{ backup.size|filesizeformat }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="ui-empty">Ежедневные копии не найдены</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="ui-panel ui-db-section">
+                <h2>Еженедельные холодные копии</h2>
+                <p class="ui-count">Найдено папок – {{ cold_backups|length }}</p>
+                <p class="ui-db-path">C:\clinic_backups\database\cold</p>
+                <div class="ui-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Папка</th>
+                                <th scope="col">Последнее изменение</th>
+                                <th scope="col">Отметка сценария</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for backup in cold_backups %}
+                            <tr>
+                                <td class="ui-db-filename">{{ backup.name }}</td>
+                                <td class="ui-datetime">{{ backup.created_at|date:"d.m.Y H:i:s" }}</td>
+                                <td>
+                                    {% if backup.completed %}
+                                    <span class="ui-status ui-user-active">Завершено</span>
+                                    {% else %}
+                                    <span class="ui-status ui-user-inactive">Не подтверждено</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="ui-empty">Холодные копии не найдены</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <section class="ui-panel ui-db-section">
+            <h2>Журналы обслуживания</h2>
+            <div class="ui-db-logs">
+                {% for log in logs %}
+                <details class="ui-db-details">
+                    <summary>{{ log.title }}</summary>
+                    {% if log.name %}
+                    <p class="ui-db-path">{{ log.name }}</p>
+                    {% endif %}
+                    <pre>{{ log.text }}</pre>
+                </details>
+                {% endfor %}
+            </div>
+        </section>
+        <section class="ui-panel ui-db-section">
+            <h2>Восстановление базы данных</h2>
+            <details class="ui-db-details">
+                <summary>Восстановление логической копии</summary>
+                <ol>
+                    <li>Создайте отдельную тестовую базу данных.</li>
+                    <li>Импортируйте файл clinic_daily_...sql через phpMyAdmin.</li>
+                    <li>Проверьте данные и целостность базы.</li>
+                </ol>
+                <p class="ui-alert">Не импортируйте полный экспорт сервера в рабочую базу данных.</p>
+            </details>
+            <details class="ui-db-details">
+                <summary>Восстановление холодной копии</summary>
+                <ol>
+                    <li>Создайте дубликат резервной копии.</li>
+                    <li>Запустите отдельный экземпляр MySQL той же версии с отдельной конфигурацией и портом.</li>
+                    <li>Проверьте каталог данных и содержимое восстановленной базы.</li>
+                </ol>
+                <p class="ui-alert">Не заменяйте рабочий каталог data во время проверки.</p>
+            </details>
+            <p class="ui-muted">Восстановление выполняется вручную вне интерфейса системы.</p>
+        </section>
+            <details class="ui-db-details">
+                <summary>Восстановление холодной копии</summary>
+                <ol>
+                    <li>Создайте рабочий дубликат резервной копии.</li>
+                    <li>Запустите дубликат на отдельном экземпляре MySQL той же версии со свободным портом и отдельной конфигурацией.</li>
+                    <li>Проверьте фактический порт и каталог данных.</li>
+                    <li>Проверьте содержимое восстановленной базы.</li>
+                </ol>
+                <p class="ui-alert">Не заменяйте рабочий каталог data во время проверки.</p>
+            </details>
+            <p class="ui-muted">Восстановление выполняется вручную вне интерфейса системы.</p>
+        </section>
+    </main>
+</body>
+</html>

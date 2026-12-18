@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Журнал событий | Клиника</title>
+    <link rel="stylesheet" href="{% static 'clinic/css/site.css' %}">
+</head>
+<body>
+    {% include "clinic/includes/security_nav.html" %}
+    <main class="ui-page ui-audit-page">
+        <div class="page-heading">
+            <h1>Журнал событий</h1>
+        </div>
+        <p class="ui-count">Всего событий – {{ page_obj.paginator.count }}</p>
+        <div class="ui-table-wrap">
+            <table class="ui-audit-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Номер события</th>
+                        <th scope="col">Дата и время</th>
+                        <th scope="col">Пользователь</th>
+                        <th scope="col">Действие</th>
+                        <th scope="col">Таблица</th>
+                        <th scope="col">Номер записи</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in page_obj %}
+                    <tr>
+                        <td class="ui-record-id">№ {{ event.id }}</td>
+                        <td class="ui-datetime">{{ event.occurred_at|date:"d.m.Y H:i:s" }}</td>
+                        <td>
+                            {% if event.user %}
+                                {{ event.user.username }}
+                            {% else %}
+                                <span class="ui-muted">Не указан</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ event.action }}</td>
+                        <td>{{ event.table_name|default_if_none:"Не указана" }}</td>
+                        <td>{{ event.record_id|default_if_none:"Не указан" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="ui-empty">Событий пока нет</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.has_other_pages %}
+        <nav class="ui-pagination" aria-label="Страницы журнала событий">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="ui-button ui-button-secondary ui-button-small">Назад</a>
+            {% endif %}
+            <span class="ui-pagination-info">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="ui-button ui-button-secondary ui-button-small">Вперед</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </main>
+</body>
+</html>

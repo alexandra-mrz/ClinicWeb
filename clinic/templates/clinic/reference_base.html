@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | Клиника</title>
+    <link rel="stylesheet" href="{% static 'clinic/css/site.css' %}">
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+    <main class="ui-page ui-reference-page">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

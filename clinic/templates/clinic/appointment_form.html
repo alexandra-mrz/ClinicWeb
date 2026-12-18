@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if editing %}Редактирование приема{% else %}Добавление приема{% endif %} | Клиника</title>
+    <link rel="stylesheet" href="{% static 'clinic/css/site.css' %}">
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+    <main class="ui-page ui-appointment-form-page">
+        <div class="page-heading">
+            <h1>
+                {% if editing %}
+                    Редактирование приема № {{ appointment.pk }}
+                {% else %}
+                    Добавление приема
+                {% endif %}
+            </h1>
+            <a href="{% url 'appointment_list' %}" class="ui-button ui-button-secondary">К списку приемов</a>
+        </div>
+        {% if editing %}
+        <div class="ui-appointment-info">
+            <div>
+                <span>Пациент</span>
+                <strong>{{ appointment.patient }}</strong>
+            </div>
+            <div>
+                <span>Врач</span>
+                <strong>{{ appointment.schedule.doctor }}</strong>
+            </div>
+            <div>
+                <span>Дата и время</span>
+                <strong>{{ appointment.schedule.start|date:"d.m.Y H:i" }}</strong>
+            </div>
+            <div>
+                <span>Услуга</span>
+                <strong>{{ appointment.service.name }}</strong>
+            </div>
+            <div>
+                <span>Цена приема</span>
+                <strong>{{ appointment.price_at_appointment|floatformat:2 }} руб</strong>
+            </div>
+        </div>
+        {% endif %}
+        <form method="post" class="ui-appointment-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="ui-appointment-form-grid">
+                {% for field in form %}
+                <div class="ui-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="ui-appointment-form-actions">
+                <button type="submit" class="ui-button">
+                    {% if editing %}
+                        Сохранить изменения
+                    {% else %}
+                        Добавить прием
+                    {% endif %}
+                </button>
+                <a href="{% url 'appointment_list' %}" class="ui-button ui-button-secondary">Отмена</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

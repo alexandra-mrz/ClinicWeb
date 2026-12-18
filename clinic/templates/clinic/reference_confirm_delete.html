@@ -1,0 +1,59 @@
+{% extends "clinic/reference_base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>
+        {% if reference == "specialties" %}
+            Удаление специальности
+        {% elif reference == "categories" %}
+            Удаление категории
+        {% else %}
+            Удаление диагноза
+        {% endif %}
+    </h1>
+    <a href="{% url 'reference_list' reference %}" class="ui-button ui-button-secondary">К списку записей</a>
+</div>
+<section class="ui-panel ui-reference-delete">
+    <h2>Информация о записи</h2>
+    <div class="ui-delete-info">
+        <div>
+            <span>Номер записи</span>
+            <strong>№ {{ record.pk }}</strong>
+        </div>
+        <div>
+            <span>
+                {% if reference == "specialties" %}
+                    Специальность
+                {% elif reference == "categories" %}
+                    Категория
+                {% else %}
+                    Диагноз
+                {% endif %}
+            </span>
+            <strong>{{ record }}</strong>
+        </div>
+    </div>
+    {% if error %}
+    <p class="ui-alert" role="alert">{{ error }}</p>
+    <a href="{% url 'reference_list' reference %}" class="ui-button ui-button-secondary">
+        {% if reference == "specialties" %}
+            Вернуться к специальностям
+        {% elif reference == "categories" %}
+            Вернуться к категориям услуг
+        {% else %}
+            Вернуться к диагнозам
+        {% endif %}
+    </a>
+    {% else %}
+    <div class="ui-delete-warning">
+        <strong>Вы действительно хотите удалить эту запись?</strong>
+        <p>Действие нельзя отменить через интерфейс.</p>
+    </div>
+    <form method="post" class="ui-delete-actions">
+        {% csrf_token %}
+        <button type="submit" class="ui-button ui-button-danger">Подтвердить удаление</button>
+        <a href="{% url 'reference_list' reference %}" class="ui-button ui-button-secondary">Отмена</a>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

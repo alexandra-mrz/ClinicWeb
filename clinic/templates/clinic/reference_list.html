@@ -1,0 +1,77 @@
+{% extends "clinic/reference_base.html" %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>{{ title }}</h1>
+    <a href="{% url 'reference_create' reference %}" class="ui-button">
+        {% if reference == "specialties" %}
+            Добавить специальность
+        {% elif reference == "categories" %}
+            Добавить категорию
+        {% else %}
+            Добавить диагноз
+        {% endif %}
+    </a>
+</div>
+<p class="ui-count">
+    {% if reference == "specialties" %}
+        Всего специальностей – {{ page_obj.paginator.count }}
+    {% elif reference == "categories" %}
+        Всего категорий – {{ page_obj.paginator.count }}
+    {% else %}
+        Всего диагнозов – {{ page_obj.paginator.count }}
+    {% endif %}
+</p>
+<div class="ui-table-wrap">
+    <table class="ui-reference-table">
+        <thead>
+            <tr>
+                <th scope="col">Номер</th>
+                {% for header in headers %}
+                <th scope="col">{{ header }}</th>
+                {% endfor %}
+                <th scope="col">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td class="ui-record-id">№ {{ row.id }}</td>
+                {% for value in row.values %}
+                <td>{{ value }}</td>
+                {% endfor %}
+                <td>
+                    <div class="ui-row-actions">
+                        <a href="{% url 'reference_update' reference row.id %}" class="ui-button ui-button-secondary ui-button-small">Редактировать</a>
+                        <a href="{% url 'reference_delete' reference row.id %}" class="ui-button ui-button-danger ui-button-small">Удалить</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="{{ column_count }}" class="ui-empty">
+                    {% if reference == "specialties" %}
+                        Специальности пока не добавлены
+                    {% elif reference == "categories" %}
+                        Категории пока не добавлены
+                    {% else %}
+                        Диагнозы пока не добавлены
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="ui-pagination" aria-label="Страницы справочника">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="ui-button ui-button-secondary ui-button-small">Назад</a>
+    {% endif %}
+    <span class="ui-pagination-info">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="ui-button ui-button-secondary ui-button-small">Вперед</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

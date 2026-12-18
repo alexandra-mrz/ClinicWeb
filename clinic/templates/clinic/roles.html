@@ -1,0 +1,56 @@
+{% extends "clinic/role_base.html" %}
+{% block content %}
+<div class="page-heading">
+    <h1>Роли</h1>
+    <a href="{% url 'role_create' %}" class="ui-button">Добавить роль</a>
+</div>
+<p class="ui-count">Всего ролей – {{ page_obj.paginator.count }}</p>
+<div class="ui-table-wrap">
+    <table class="ui-role-table">
+        <thead>
+            <tr>
+                <th scope="col">Номер</th>
+                <th scope="col">Название</th>
+                <th scope="col">Описание</th>
+                <th scope="col">Пользователей</th>
+                <th scope="col">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for role in page_obj %}
+            <tr>
+                <td class="ui-record-id">№ {{ role.pk }}</td>
+                <td>{{ role.name }}</td>
+                <td class="ui-role-description">{{ role.description|default:"Не указано" }}</td>
+                <td>{{ role.user_count }}</td>
+                <td>
+                    <div class="ui-row-actions">
+                        <a href="{% url 'role_update' role.pk %}" class="ui-button ui-button-secondary ui-button-small">Редактировать</a>
+                        {% if role.name in system_role_names %}
+                        <span class="ui-status">Системная роль</span>
+                        {% else %}
+                        <a href="{% url 'role_delete' role.pk %}" class="ui-button ui-button-danger ui-button-small">Удалить</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="ui-empty">Роли пока не добавлены</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="ui-pagination" aria-label="Страницы ролей">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="ui-button ui-button-secondary ui-button-small">Назад</a>
+    {% endif %}
+    <span class="ui-pagination-info">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="ui-button ui-button-secondary ui-button-small">Вперед</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

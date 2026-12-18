@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Архив приема | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+
+    <main class="ui-page">
+        <div class="page-heading">
+            <div>
+                <h1>Прием № {{ archive.original_appointment_id }}</h1>
+                <p class="ui-heading-note">Архивная запись № {{ archive.pk }}</p>
+            </div>
+
+            <a href="{% url 'archive_list' %}" class="ui-button ui-button-secondary">К списку архива</a>
+        </div>
+
+        <div class="ui-meta">
+            <p>Архивация – {{ archive.archived_at|date:"d.m.Y H:i" }}</p>
+
+            {% if archive.restored_at %}
+            <p><span class="ui-status ui-status-restored">Восстановлен</span></p>
+            {% else %}
+            <p><span class="ui-status">В архиве</span></p>
+            {% endif %}
+        </div>
+
+        {% if error %}
+        <p class="ui-alert" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <details class="ui-disclosure">
+            <summary>Сведения об архивации</summary>
+            <div class="ui-disclosure-content">
+                <p class="ui-muted">Номер пользователя – {{ archive.archived_by_id }}</p>
+                <p class="ui-muted">Причина – {{ archive.reason|default_if_none:"Не указана" }}</p>
+                <p class="ui-muted">Время архивации и восстановления указано по Москве</p>
+            </div>
+        </details>
+
+        <section class="ui-panel" aria-labelledby="restore-heading">
+            <div class="ui-panel-title">
+                <h2 id="restore-heading">Восстановление</h2>
+            </div>
+
+            {% if archive.restored_at %}
+            <p class="ui-help">Прием восстановлен {{ archive.restored_at|date:"d.m.Y H:i" }}</p>
+            <p class="ui-help">Ниже показаны данные на момент архивации</p>
+            {% else %}
+            <p class="ui-help">Прием и оплаты вернутся в рабочие списки с исходными номерами</p>
+
+            <form method="post" action="{% url 'archive_detail' archive.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="ui-button">Восстановить прием</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <p class="ui-count">Данные снимка сохранены в исходном формате, время с суффиксом Z указано в UTC</p>
+
+        {% for block in blocks %}
+        <section class="ui-panel">
+            <div class="ui-panel-title">
+                <h2>{{ block.title }} № {{ block.record_id }}</h2>
+            </div>
+
+            <div class="ui-table-wrap">
+                <table class="ui-detail-table">
+                    <tbody>
+                        {% for row in block.rows %}
+                        <tr>
+                            <th scope="row">{{ row.label }}</th>
+                            <td>{{ row.value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% empty %}
+        <p class="ui-alert" role="alert">Содержимое снимка недоступно</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Архив | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+
+    <main class="ui-page">
+        <div class="page-heading">
+            <div>
+                <h1>Архив приемов</h1>
+                <p class="ui-heading-note">Время московское</p>
+            </div>
+        </div>
+
+        <details class="ui-disclosure" id="archive-form-panel">
+            <summary>Архивировать прием</summary>
+
+            <div class="ui-disclosure-content">
+                <p class="ui-help">Дата приема должна быть раньше {{ cutoff|date:"d.m.Y" }}</p>
+
+                <form method="post" action="{% url 'archive_list' %}" class="ui-stack-form">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    {% for field in form %}
+                    <div class="ui-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                    {% endfor %}
+
+                    <p class="ui-help">Прием и его оплаты будут перемещены в архив</p>
+                    <button type="submit" class="ui-button">Архивировать</button>
+                </form>
+            </div>
+        </details>
+
+        {% if form.errors %}
+        <script>
+            document.getElementById("archive-form-panel").open = true;
+        </script>
+        {% endif %}
+
+        <form method="get" action="{% url 'archive_list' %}" class="ui-filter-panel">
+            <div class="ui-compact-filter">
+                <div class="ui-field">
+                    <label for="state">Состояние</label>
+                    <select id="state" name="state">
+                        {% if state == "active" %}
+                        <option value="active" selected>В архиве</option>
+                        {% else %}
+                        <option value="active">В архиве</option>
+                        {% endif %}
+
+                        {% if state == "restored" %}
+                        <option value="restored" selected>Восстановленные</option>
+                        {% else %}
+                        <option value="restored">Восстановленные</option>
+                        {% endif %}
+
+                        {% if state == "all" %}
+                        <option value="all" selected>Все записи</option>
+                        {% else %}
+                        <option value="all">Все записи</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <button type="submit" class="ui-button">Показать</button>
+            </div>
+        </form>
+
+        <p class="ui-count">Найдено записей – {{ page.paginator.count }}</p>
+
+        <div class="ui-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Номер архива</th>
+                        <th scope="col">Прием</th>
+                        <th scope="col">Дата архивации</th>
+                        <th scope="col">Состояние</th>
+                        <th scope="col">Причина</th>
+                        <th scope="col">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for archive in page %}
+                    <tr>
+                        <td class="ui-record-id">№ {{ archive.pk }}</td>
+                        <td class="ui-record-id">№ {{ archive.original_appointment_id }}</td>
+                        <td class="ui-datetime">{{ archive.archived_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            {% if archive.restored_at %}
+                            <span class="ui-status ui-status-restored">Восстановлен</span>
+                            {% else %}
+                            <span class="ui-status">В архиве</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ archive.reason|default_if_none:"Не указана" }}</td>
+                        <td>
+                            <a href="{% url 'archive_detail' archive.pk %}" class="ui-button ui-button-secondary ui-button-small" aria-label="Открыть архивную запись {{ archive.pk }}">Открыть</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="ui-empty">Записи не найдены</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page.has_other_pages %}
+        <nav class="ui-pagination" aria-label="Страницы архива">
+            {% if page.has_previous %}
+            <a href="?state={{ state }}&amp;page={{ page.previous_page_number }}" class="ui-button ui-button-secondary ui-button-small">Назад</a>
+            {% endif %}
+
+            <span class="ui-pagination-info">
+                Страница {{ page.number }} из {{ page.paginator.num_pages }}
+            </span>
+
+            {% if page.has_next %}
+            <a href="?state={{ state }}&amp;page={{ page.next_page_number }}" class="ui-button ui-button-secondary ui-button-small">Вперед</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Отчет | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+
+    <main class="ui-page ui-report-page">
+        <div class="page-heading">
+            <div>
+                <h1>Отчет</h1>
+                <p class="ui-heading-note">Время московское</p>
+            </div>
+        </div>
+
+        <form method="get" action="{% url 'report' %}" class="ui-filter-panel">
+            <div class="ui-report-filter">
+                {% for field in form %}
+                <div class="ui-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+
+                <div class="ui-filter-actions">
+                    <button type="submit" class="ui-button">Показать</button>
+                    <a href="{% url 'report' %}" class="ui-button ui-button-secondary">За все время</a>
+                </div>
+            </div>
+
+            {{ form.non_field_errors }}
+        </form>
+
+        {% if valid_period %}
+        <div class="ui-report-cards">
+            <section class="ui-report-card" aria-label="Всего приемов">
+                <p class="ui-report-card-label">Всего приемов</p>
+                <div class="ui-report-card-value">{{ total_appointments }}</div>
+            </section>
+
+            <section class="ui-report-card" aria-label="Оказано услуг">
+                <p class="ui-report-card-label">Оказано услуг</p>
+                <div class="ui-report-card-value">{{ completed_appointments }}</div>
+            </section>
+
+            <section class="ui-report-card" aria-label="Доход в рублях">
+                <p class="ui-report-card-label">Доход, руб</p>
+                <div class="ui-report-card-value">{{ total_income|floatformat:2 }}</div>
+            </section>
+        </div>
+
+        <div class="ui-report-charts">
+            <section class="ui-panel">
+                <h2>Приемы по специальностям</h2>
+
+                {% if specialty_values %}
+                <div class="ui-chart-container">
+                    <canvas id="specialty-chart" role="img" aria-label="Количество приемов по специальностям"></canvas>
+                </div>
+
+                <details class="ui-chart-data">
+                    <summary>Данные таблицей</summary>
+                    <div class="ui-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Специальность</th>
+                                    <th scope="col">Приемы</th>
+                                </tr>
+                            </thead>
+                            <tbody id="specialty-table"></tbody>
+                        </table>
+                    </div>
+                </details>
+                {% else %}
+                <p class="ui-muted">За выбранный период приемов нет</p>
+                {% endif %}
+            </section>
+
+            <section class="ui-panel">
+                <h2>Доход по месяцам</h2>
+
+                {% if income_values %}
+                <div class="ui-chart-container">
+                    <canvas id="income-chart" role="img" aria-label="Сумма платежей по месяцам"></canvas>
+                </div>
+
+                <details class="ui-chart-data">
+                    <summary>Данные таблицей</summary>
+                    <div class="ui-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Месяц</th>
+                                    <th scope="col">Доход, руб</th>
+                                </tr>
+                            </thead>
+                            <tbody id="income-table"></tbody>
+                        </table>
+                    </div>
+                </details>
+                {% else %}
+                <p class="ui-muted">За выбранный период платежей нет</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <p id="chart-error" class="ui-alert" hidden role="alert">Диаграммы недоступны – данные можно посмотреть таблицами</p>
+
+        <section class="ui-panel">
+            <div class="page-heading">
+                <h2>Подробные сведения</h2>
+                <span class="ui-muted">Приемов – {{ report_details|length }}</span>
+            </div>
+
+            <div class="ui-table-wrap" tabindex="0" role="region" aria-label="Подробная таблица приемов">
+                <table class="ui-report-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Прием</th>
+                            <th scope="col">Дата</th>
+                            <th scope="col">Пациент</th>
+                            <th scope="col">Врач</th>
+                            <th scope="col">Специальность</th>
+                            <th scope="col">Услуга</th>
+                            <th scope="col">Статус</th>
+                            <th scope="col">Стоимость, руб</th>
+                            <th scope="col">Оплачено, руб</th>
+                            <th scope="col">Разница, руб</th>
+                            <th scope="col">Оплаты</th>
+                            <th scope="col">Диагноз</th>
+                            <th scope="col">Медицинские сведения</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in report_details %}
+                        <tr>
+                            <td>
+                                <p class="ui-record-id">№ {{ row.id }}</p>
+                                {% if row.archived %}
+                                <span class="ui-status">Архив</span>
+                                {% else %}
+                                <span class="ui-muted">Рабочая запись</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="ui-datetime">{{ row.start|date:"d.m.Y H:i" }}</td>
+                            <td>{{ row.patient }}</td>
+                            <td>{{ row.doctor }}</td>
+                            <td>{{ row.specialty }}</td>
+
+                            <td>
+                                <p>{{ row.service }}</p>
+                                <span class="ui-category">{{ row.category }}</span>
+                            </td>
+
+                            <td><span class="ui-status">{{ row.status }}</span></td>
+                            <td class="ui-price">{{ row.price|floatformat:2 }}</td>
+                            <td class="ui-price">{{ row.paid|floatformat:2 }}</td>
+                            <td class="ui-price">{{ row.balance|floatformat:2 }}</td>
+
+                            <td>
+                                {% for payment in row.payments %}
+                                <div class="ui-report-payment">
+                                    <p class="ui-record-id">№ {{ payment.id }}</p>
+                                    <p class="ui-price">{{ payment.amount|floatformat:2 }} руб</p>
+                                    <p class="ui-muted">{{ payment.paid_at|date:"d.m.Y H:i" }}</p>
+                                    <p class="ui-muted">{{ payment.method }}</p>
+                                </div>
+                                {% empty %}
+                                <span class="ui-muted">Нет оплат</span>
+                                {% endfor %}
+                            </td>
+
+                            <td>{{ row.diagnosis|default_if_none:"Не установлен" }}</td>
+
+                            <td>
+                                <details class="ui-medical-details">
+                                    <summary>Посмотреть</summary>
+
+                                    <div class="ui-medical-label">Заметки</div>
+                                    <div class="ui-medical-text">{{ row.notes|default_if_none:"Не указаны" }}</div>
+
+                                    <div class="ui-medical-label">Заключение</div>
+                                    <div class="ui-medical-text">{{ row.conclusion|default_if_none:"Не указано" }}</div>
+
+                                    <div class="ui-medical-label">Назначения</div>
+                                    <div class="ui-medical-text">{{ row.prescriptions|default_if_none:"Не указаны" }}</div>
+
+                                    <div class="ui-medical-label">Дата назначения</div>
+                                    {% if row.prescription_date %}
+                                    <div class="ui-medical-text">{{ row.prescription_date|date:"d.m.Y H:i" }}</div>
+                                    {% else %}
+                                    <div class="ui-medical-text">Не указана</div>
+                                    {% endif %}
+                                </details>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="13" class="ui-empty">За выбранный период приемов нет</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {{ specialty_labels|json_script:"specialty-labels" }}
+        {{ specialty_values|json_script:"specialty-values" }}
+        {{ income_labels|json_script:"income-labels" }}
+        {{ income_values|json_script:"income-values" }}
+
+        <script src="{% static 'clinic/js/chart.umd.min.js' %}"></script>
+        <script>
+            const specialtyLabels = JSON.parse(
+                document.getElementById("specialty-labels").textContent
+            );
+            const specialtyValues = JSON.parse(
+                document.getElementById("specialty-values").textContent
+            );
+            const incomeLabels = JSON.parse(
+                document.getElementById("income-labels").textContent
+            );
+            const incomeValues = JSON.parse(
+                document.getElementById("income-values").textContent
+            );
+
+            function fillTable(id, labels, values, money) {
+                const body = document.getElementById(id);
+                if (!body) return;
+
+                labels.forEach((label, index) => {
+                    const row = document.createElement("tr");
+                    const name = document.createElement("td");
+                    const value = document.createElement("td");
+
+                    name.textContent = label;
+                    value.textContent = money
+                        ? Number(values[index]).toLocaleString("ru-RU", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        })
+                        : values[index];
+
+                    row.append(name, value);
+                    body.append(row);
+                });
+            }
+
+            fillTable(
+                "specialty-table",
+                specialtyLabels,
+                specialtyValues,
+                false
+            );
+
+            fillTable(
+                "income-table",
+                incomeLabels,
+                incomeValues,
+                true
+            );
+
+            function drawChart(id, labels, values, label, color, integer) {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+
+                new Chart(canvas, {
+                    type: "bar",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: values,
+                            backgroundColor: color,
+                            borderRadius: 5,
+                            maxBarThickness: 64
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: integer ? 0 : 2
+                                },
+                                grid: {
+                                    color: "#edf1f7"
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            try {
+                if (typeof Chart === "undefined") {
+                    throw new Error("Chart unavailable");
+                }
+
+                drawChart(
+                    "specialty-chart",
+                    specialtyLabels,
+                    specialtyValues,
+                    "Количество приемов",
+                    "#215bc1",
+                    true
+                );
+
+                drawChart(
+                    "income-chart",
+                    incomeLabels,
+                    incomeValues,
+                    "Доход, руб",
+                    "#23865b",
+                    false
+                );
+            } catch (error) {
+                document.getElementById("chart-error").hidden = false;
+            }
+        </script>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход в систему | Клиника</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            color: #243247;
+            background: #f3f6fb;
+        }
+
+        main {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+            background: #ffffff;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+        }
+
+        .description {
+            margin: 0 0 24px;
+            line-height: 1.5;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px;
+            border: 1px solid #9aaac0;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        input:focus {
+            outline: 2px solid #215bc1;
+            outline-offset: 2px;
+        }
+
+        button {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 6px;
+            color: #ffffff;
+            background: #215bc1;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #194a9e;
+        }
+
+        .errorlist {
+            margin: 10px 0;
+            padding: 0;
+            list-style: none;
+            color: #b42318;
+            line-height: 1.5;
+        }
+
+        .form-errors {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Вход в систему</h1>
+        <p class="description">
+            Введите логин и пароль своей учетной записи
+        </p>
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="field">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+
+            <button type="submit">Войти</button>
+        </form>
+    </main>
+</body>
+</html>

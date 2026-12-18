@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Удаление приема | Клиника</title>
+    <link rel="stylesheet" href="{% static 'clinic/css/site.css' %}">
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+    <main class="ui-page ui-delete-page">
+        <div class="page-heading">
+            <h1>Удаление приема № {{ appointment.pk }}</h1>
+            <a href="{% url 'appointment_list' %}" class="ui-button ui-button-secondary">К списку приемов</a>
+        </div>
+        <section class="ui-panel">
+            <h2>Информация о приеме</h2>
+            <div class="ui-delete-info">
+                <div>
+                    <span>Пациент</span>
+                    <strong>{{ appointment.patient }}</strong>
+                </div>
+                <div>
+                    <span>Врач</span>
+                    <strong>{{ appointment.schedule.doctor }}</strong>
+                </div>
+                <div>
+                    <span>Дата и время</span>
+                    <strong>{{ appointment.schedule.start|date:"d.m.Y H:i" }}</strong>
+                </div>
+                <div>
+                    <span>Услуга</span>
+                    <strong>{{ appointment.service.name }}</strong>
+                </div>
+                <div>
+                    <span>Статус</span>
+                    <strong>{{ appointment.status }}</strong>
+                </div>
+            </div>
+            {% if error %}
+            <p class="ui-alert" role="alert">{{ error }}</p>
+            <a href="{% url 'appointment_list' %}" class="ui-button ui-button-secondary">Вернуться к приемам</a>
+            {% else %}
+            <div class="ui-delete-warning">
+                <strong>Вы действительно хотите удалить этот прием?</strong>
+                <p>Его слот останется в расписании и станет свободным.</p>
+                <p>Действие нельзя отменить через интерфейс.</p>
+            </div>
+            <form method="post" class="ui-delete-actions">
+                {% csrf_token %}
+                <button type="submit" class="ui-button ui-button-danger">Подтвердить удаление</button>
+                <a href="{% url 'appointment_list' %}" class="ui-button ui-button-secondary">Отмена</a>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

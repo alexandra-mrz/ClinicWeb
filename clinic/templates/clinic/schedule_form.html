@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if editing %}Редактирование слота расписания{% else %}Добавление слота расписания{% endif %} | Клиника</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            color: #243247;
+            background: #f3f6fb;
+        }
+
+        main {
+            width: 100%;
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 32px;
+            background: #ffffff;
+            border: 1px solid #dce3ed;
+            border-radius: 12px;
+        }
+
+        a {
+            color: #215bc1;
+        }
+
+        h1 {
+            margin: 24px 0;
+            font-size: 28px;
+        }
+
+        p {
+            line-height: 1.5;
+        }
+
+        .time-note {
+            padding: 12px 16px;
+            background: #eaf0fa;
+            border-radius: 6px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px;
+            border: 1px solid #9aaac0;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #243247;
+            font: inherit;
+        }
+
+        input:focus-visible,
+        select:focus-visible,
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #215bc1;
+            outline-offset: 2px;
+        }
+
+        button {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 6px;
+            color: #ffffff;
+            background: #215bc1;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #194a9e;
+        }
+
+        .errorlist {
+            margin: 10px 0;
+            padding: 0;
+            list-style: none;
+            color: #b42318;
+            line-height: 1.5;
+        }
+
+        .form-errors {
+            margin-bottom: 20px;
+        }
+
+        .blocked {
+            margin: 24px 0;
+            color: #b42318;
+            line-height: 1.5;
+        }
+
+        .cancel {
+            margin-top: 24px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <a href="{% url 'schedule_list' %}">К расписанию</a>
+
+        {% if editing %}
+        <h1>Редактирование слота расписания</h1>
+        {% else %}
+        <h1>Добавление слота расписания</h1>
+        {% endif %}
+
+        <p class="time-note">Московское время, UTC+3</p>
+
+        {% if blocked %}
+        <p class="blocked" role="alert">
+            Нельзя изменить слот, который связан с приемом
+        </p>
+        <p>
+            Запрет действует для всех статусов приема,
+            включая отмененные приемы
+        </p>
+        {% else %}
+        <p>Заполните все поля</p>
+        <p>Окончание слота должно быть позже начала</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            <div class="field">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+            {% endfor %}
+
+            <button type="submit">
+                {% if editing %}
+                Сохранить изменения
+                {% else %}
+                Добавить слот
+                {% endif %}
+            </button>
+        </form>
+        {% endif %}
+
+        <p class="cancel">
+            <a href="{% url 'schedule_list' %}">Отмена</a>
+        </p>
+    </main>
+</body>
+
+</html>

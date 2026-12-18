@@ -1,0 +1,38 @@
+{% extends "clinic/role_base.html" %}
+{% block content %}
+<div class="page-heading">
+    <h1>Удаление роли</h1>
+    <a href="{% url 'role_list' %}" class="ui-button ui-button-secondary">К списку ролей</a>
+</div>
+<section class="ui-panel ui-role-form">
+    <h2>Информация о роли</h2>
+    <div class="ui-delete-info">
+        <div>
+            <span>Номер роли</span>
+            <strong>№ {{ role.pk }}</strong>
+        </div>
+        <div>
+            <span>Название роли</span>
+            <strong>{{ role.name }}</strong>
+        </div>
+        <div>
+            <span>Описание</span>
+            <strong>{{ role.description|default:"Не указано" }}</strong>
+        </div>
+    </div>
+    {% if error %}
+    <p class="ui-alert" role="alert">{{ error }}</p>
+    <a href="{% url 'role_list' %}" class="ui-button ui-button-secondary">Вернуться к ролям</a>
+    {% else %}
+    <div class="ui-delete-warning">
+        <strong>Вы действительно хотите удалить эту роль?</strong>
+        <p>Действие нельзя отменить через интерфейс.</p>
+    </div>
+    <form method="post" class="ui-delete-actions">
+        {% csrf_token %}
+        <button type="submit" class="ui-button ui-button-danger">Подтвердить удаление</button>
+        <a href="{% url 'role_list' %}" class="ui-button ui-button-secondary">Отмена</a>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

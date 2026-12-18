@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Приемы | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+
+    <main class="ui-page ui-appointments-page">
+        <div class="page-heading">
+            <div>
+                <h1>Приемы</h1>
+            </div>
+            <a href="{% url 'appointment_create' %}" class="ui-button">Добавить прием</a>
+        </div>
+
+        <form method="get" action="{% url 'appointment_list' %}" class="ui-filter-panel">
+            <div class="ui-appointment-filters">
+                {% for field in form %}
+                <div class="ui-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="ui-filter-actions ui-appointment-filter-actions">
+                <button type="submit" class="ui-button">Найти</button>
+                <a href="{% url 'appointment_list' %}" class="ui-button ui-button-secondary">Сбросить</a>
+            </div>
+        </form>
+
+        {% if form.errors %}
+        <p class="ui-alert" role="alert">Проверьте поля поиска – исправьте ошибки и нажмите "Найти"</p>
+        {% else %}
+        <p class="ui-count">
+            {% if has_filters %}
+                Найдено приемов – {{ appointments|length }}
+            {% else %}
+                Всего приемов – {{ appointments|length }}
+            {% endif %}
+        </p>
+        {% endif %}
+
+        <div class="ui-table-wrap">
+            <table class="ui-appointment-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Номер</th>
+                        <th scope="col">Дата и время</th>
+                        <th scope="col">Пациент</th>
+                        <th scope="col">Врач</th>
+                        <th scope="col">Специальность</th>
+                        <th scope="col">Услуга</th>
+                        <th scope="col">Статус</th>
+                        <th scope="col">Цена приема, руб</th>
+                        <th scope="col">Диагноз</th>
+                        <th scope="col">Медицинские сведения</th>
+                        <th scope="col">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td class="ui-record-id">№ {{ appointment.pk }}</td>
+                        <td class="ui-datetime">{{ appointment.schedule.start|date:"d.m.Y H:i" }}</td>
+                        <td>{{ appointment.patient }}</td>
+                        <td>{{ appointment.schedule.doctor }}</td>
+                        <td>{{ appointment.schedule.doctor.specialty.name }}</td>
+                        <td>{{ appointment.service.name }}</td>
+                        <td>
+                            <span class="ui-status{% if appointment.status == 'Завершен' %} ui-status-restored{% elif appointment.status == 'Отменен' %} ui-status-cancelled{% endif %}">
+                                {{ appointment.status }}
+                            </span>
+                        </td>
+                        <td class="ui-price">{{ appointment.price_at_appointment|floatformat:2 }}</td>
+                        <td>{{ appointment.diagnosis|default_if_none:"Не установлен" }}</td>
+                        <td>
+                            <details class="ui-medical-details">
+                                <summary>Посмотреть</summary>
+                                <div class="ui-medical-label">Заметки</div>
+                                <div class="ui-medical-text">{{ appointment.notes|default:"Не указаны" }}</div>
+                                <div class="ui-medical-label">Заключение</div>
+                                <div class="ui-medical-text">{{ appointment.conclusion|default:"Не указано" }}</div>
+                                <div class="ui-medical-label">Назначения</div>
+                                <div class="ui-medical-text">{{ appointment.prescriptions|default:"Не указаны" }}</div>
+                                <div class="ui-medical-label">Дата назначения</div>
+                                <div class="ui-medical-text">
+                                    {% if appointment.prescription_date %}
+                                        {{ appointment.prescription_date|date:"d.m.Y H:i" }}
+                                    {% else %}
+                                        Не указана
+                                    {% endif %}
+                                </div>
+                            </details>
+                        </td>
+                        <td>
+                            <div class="ui-row-actions">
+                                <a href="{% url 'appointment_update' appointment.pk %}" class="ui-button ui-button-secondary ui-button-small" aria-label="Редактировать прием № {{ appointment.pk }}">Редактировать</a>
+                                <a href="{% url 'appointment_delete' appointment.pk %}" class="ui-button ui-button-danger ui-button-small" aria-label="Удалить прием № {{ appointment.pk }}">Удалить</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="ui-empty">
+                            {% if form.errors %}
+                                Результаты не показаны из-за ошибок в условиях поиска
+                            {% elif has_filters %}
+                                По вашему запросу приемы не найдены
+                            {% else %}
+                                Приемы пока не добавлены
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

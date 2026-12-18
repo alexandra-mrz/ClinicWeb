@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Расписание | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+
+    <main class="ui-page">
+        <div class="page-heading">
+            <div>
+                <h1>Расписание</h1>
+                <p class="ui-heading-note">Время московское</p>
+            </div>
+
+            <a href="{% url 'schedule_create' %}" class="ui-button">Добавить слот</a>
+        </div>
+
+        <p class="ui-count">Всего слотов – {{ page_obj.paginator.count }}</p>
+
+        <div class="ui-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Номер</th>
+                        <th scope="col">Врач</th>
+                        <th scope="col">Специальность</th>
+                        <th scope="col">Начало</th>
+                        <th scope="col">Окончание</th>
+                        <th scope="col">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slot in page_obj %}
+                    <tr>
+                        <td class="ui-record-id">№ {{ slot.pk }}</td>
+                        <td>
+                            {{ slot.doctor.last_name }}
+                            {{ slot.doctor.first_name }}
+                            {{ slot.doctor.patronymic|default_if_none:"" }}
+                        </td>
+                        <td>
+                            <span class="ui-category">{{ slot.doctor.specialty.name }}</span>
+                        </td>
+                        <td class="ui-datetime">{{ slot.start|date:"d.m.Y H:i" }}</td>
+                        <td class="ui-datetime">{{ slot.end|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <div class="ui-row-actions">
+                                <a href="{% url 'schedule_update' slot.pk %}" class="ui-button ui-button-secondary ui-button-small" aria-label="Редактировать слот {{ slot.pk }}">Редактировать</a>
+                                <a href="{% url 'schedule_delete' slot.pk %}" class="ui-button ui-button-danger ui-button-small" aria-label="Удалить слот {{ slot.pk }}">Удалить</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="ui-empty">Слоты пока не добавлены</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="ui-pagination" aria-label="Страницы расписания">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="ui-button ui-button-secondary ui-button-small">Назад</a>
+            {% endif %}
+
+            <span class="ui-pagination-info">
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="ui-button ui-button-secondary ui-button-small">Вперед</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </main>
+</body>
+</html>

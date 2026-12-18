@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Удаление оплаты | Клиника</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f3f6fa;
+            color: #243247;
+            font: 15px Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    {% include "clinic/includes/operator_nav.html" %}
+    <main class="ui-page ui-delete-page">
+        <div class="page-heading">
+            <h1>Удаление оплаты № {{ payment.pk }}</h1>
+            <a href="{% url 'payment_list' %}" class="ui-button ui-button-secondary">К списку оплат</a>
+        </div>
+        <section class="ui-panel">
+            <h2>Информация об оплате</h2>
+            <div class="ui-delete-info">
+                <div>
+                    <span>Прием</span>
+                    <strong>№ {{ payment.appointment_id }}</strong>
+                </div>
+                <div>
+                    <span>Пациент</span>
+                    <strong>{{ payment.appointment.patient }}</strong>
+                </div>
+                <div>
+                    <span>Сумма</span>
+                    <strong>{{ payment.amount|floatformat:2 }} руб</strong>
+                </div>
+                <div>
+                    <span>Дата и время</span>
+                    <strong>{{ payment.paid_at|date:"d.m.Y H:i" }}</strong>
+                </div>
+                <div>
+                    <span>Способ оплаты</span>
+                    <strong>{{ payment.method }}</strong>
+                </div>
+            </div>
+            {% if error %}
+            <p class="ui-alert" role="alert">{{ error }}</p>
+            <a href="{% url 'payment_list' %}" class="ui-button ui-button-secondary">Вернуться к оплатам</a>
+            {% else %}
+            <div class="ui-delete-warning">
+                <strong>Вы действительно хотите удалить эту оплату?</strong>
+                <p>Действие нельзя отменить через интерфейс.</p>
+            </div>
+            <form method="post" class="ui-delete-actions">
+                {% csrf_token %}
+                <button type="submit" class="ui-button ui-button-danger">Подтвердить удаление</button>
+                <a href="{% url 'payment_list' %}" class="ui-button ui-button-secondary">Отмена</a>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
